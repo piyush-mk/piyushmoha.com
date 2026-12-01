@@ -46,12 +46,13 @@ async function gql(scope, body) {
 }
 const acct = `accounts(filter:{accountTag:"${account}"})`;
 const since = iso(Date.now() - days * DAY);
+const since30 = iso(Date.now() - Math.min(days, 30) * DAY); // Cloudflare keeps these tables for 30 days
 const rum = (dim, limit = 15) => gql(acct, `rumPageloadEventsAdaptiveGroups(limit:${limit},filter:{datetime_geq:"${since}",requestHost:"${HOST}",bot:0},orderBy:[count_DESC]){count sum{visits} d:dimensions{name:${dim}}}`)
   .then((r) => r.error ? r : r.map((x) => ({ name: x.d.name, visits: x.sum.visits, count: x.count })));
-const httpAcct = (dim, limit = 15) => gql(acct, `httpRequestsOverviewAdaptiveGroups(limit:${limit},filter:{datetime_geq:"${since}"},orderBy:[sum_requests_DESC]){sum{requests visits bytes} d:dimensions{name:${dim}}}`)
+const httpAcct = (dim, limit = 15) => gql(acct, `httpRequestsOverviewAdaptiveGroups(limit:${limit},filter:{datetime_geq:"${since30}"},orderBy:[sum_requests_DESC]){sum{requests visits bytes} d:dimensions{name:${dim}}}`)
   .then((r) => r.error ? r : r.map((x) => ({ name: x.d.name, visits: x.sum.visits, KB: x.sum.bytes / 1024, count: x.sum.requests })));
 // Raw request tables need Zone Analytics: Read, and the free plan only answers for one day at a time
-const zoneOf = await gql(acct, `httpRequestsOverviewAdaptiveGroups(limit:20,filter:{datetime_geq:"${since}"},orderBy:[sum_requests_DESC]){sum{requests} d:dimensions{zoneTag}}`);
+const zoneOf = await gql(acct, `httpRequestsOverviewAdaptiveGroups(limit:20,filter:{datetime_geq:"${since30}"},orderBy:[sum_requests_DESC]){sum{requests} d:dimensions{zoneTag}}`);
 const zoneTags = zoneOf.error ? [] : [...new Set(zoneOf.map((x) => x.d.zoneTag))];
 const dayAgo = iso(Date.now() - DAY + 6e4);
 async function zone(dim, filter = "", limit = 20) {
@@ -94,6 +95,7 @@ const q = {
   pages: view("blob3"),
   refs: top("blob2", "blob1 = 'view' AND blob2 NOT IN ('internal', 'piyushmoha.com')"),
   sources: view("blob8"), countries: view("blob4"), regions: view("blob14"), cities: view("blob11"), networks: view("blob17", 25),
+  engagedBy: sql(`SELECT blob4 AS name, SUM(if(blob1 = 'depth', _sample_interval, 0)) AS scrolls, SUM(if(blob1 = 'click', _sample_interval, 0)) AS clicks, SUM(if(blob1 = 'section', _sample_interval, 0)) AS sections, SUM(if(blob1 = 'view', _sample_interval, 0)) AS count FROM ${T} WHERE ${W} GROUP BY name ORDER BY count DESC LIMIT 20`),
   devices: view("blob5"), browsers: view("blob9"), systems: view("blob10"), langs: view("blob18"), zones: view("blob16"), screens: view("blob19"),
   sections: top("blob2", "blob1 = 'section'"), dwell: secs("dwell"), engaged: secs("engaged", "blob3"),
   clicks: top("blob2", "blob1 = 'click'", 30), copies: top("blob2", "blob1 = 'copy'"), photos: top("blob2", "blob1 = 'photo'"),
@@ -105,7 +107,7 @@ const q = {
   cfVitals: gql(acct, `rumWebVitalsEventsAdaptiveGroups(limit:1,filter:{datetime_geq:"${since}",requestHost:"${HOST}",bot:0}){count quantiles{lcp50:largestContentfulPaintP50 lcp75:largestContentfulPaintP75 fcp75:firstContentfulPaintP75 inp75:interactionToNextPaintP75 ttfb75:timeToFirstByteP75 cls75:cumulativeLayoutShiftP75}}`)
     .then((r) => r.error ? r : r.flatMap((x) => Object.entries(x.quantiles).map(([k, v]) => ({ name: k, value: k.startsWith("cls") ? v : v / 1000, count: x.count })))),
   httpDays: httpAcct("date", 100), httpCountries: httpAcct("clientCountryName", 25), httpStatus: httpAcct("edgeResponseStatus"), httpBrowsers: httpAcct("userAgentBrowser"), httpProto: httpAcct("clientRequestHTTPProtocol"),
-  workers: gql(acct, `workersInvocationsAdaptive(limit:10,filter:{datetime_geq:"${since}"}){sum{requests errors} quantiles{cpuTimeP99} d:dimensions{name:scriptName}}`)
+  workers: gql(acct, `workersInvocationsAdaptive(limit:10,filter:{datetime_geq:"${since30}"}){sum{requests errors} quantiles{cpuTimeP99} d:dimensions{name:scriptName}}`)
     .then((r) => r.error ? r : r.map((x) => ({ name: x.d.name, errors: x.sum.errors, cpu_p99_ms: x.quantiles.cpuTimeP99 / 1000, count: x.sum.requests }))),
   zUa: zone("userAgent", "", 30), zIp: zone("clientIP"), zPath: zone("clientRequestPath", "", 30), zAsn: zone("clientASNDescription"), zRef: zone("clientRefererHost"), z404: zone("clientRequestPath", ",edgeResponseStatus:404"),
 };
@@ -138,14 +140,14 @@ const html = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="v
 ${wide("Visitors (same address, browser and system)", ["Address", "Last seen", "Place", "Network", "Uses", "Came from", "Pages", "Active s", "Days"], [...people.values()].slice(0, 100).map((p) => [p.ip, local(p.start), place(p), p.network, uses(p), from(p), p.pages, Math.round(p.secs), p.days.size]))}
 ${wide("Every page visit, newest first", ["When", "Page", "Address", "Place", "Network", "Uses", "Screen and settings", "Language", "Came from", "Active s", "Depth %", "What they did"], list.slice(0, 200).map((v) => [local(v.start), v.path, v.ip, place(v), v.network, uses(v), v.context, v.lang, from(v), Math.round(v.active), Math.round(v.depth), v.did.join("; ")]))}
 <h3>Our own counters</h3>
-${table("Views by day", R.daily)}${table("Views by hour (UTC)", R.hours)}${table("Pages", R.pages)}${table("Referrers", R.refs)}${table("Campaigns (?ref= or utm_source)", R.sources)}${table("Networks and companies", R.networks)}${table("Countries", R.countries)}${table("Regions", R.regions)}${table("Cities", R.cities)}${table("Time zones", R.zones)}${table("Languages", R.langs)}${table("Devices", R.devices)}${table("Browsers", R.browsers)}${table("Systems", R.systems)}${table("Screens and settings", R.screens)}
+${table("Views by day", R.daily)}${table("Views by hour (UTC)", R.hours)}${table("Pages", R.pages)}${table("Referrers", R.refs)}${table("Campaigns (?ref= or utm_source)", R.sources)}${table("Networks and companies", R.networks)}${table("Countries", R.countries)}${table("Signs of a person, by country (scrolls, clicks, sections; count is views)", R.engagedBy)}${table("Regions", R.regions)}${table("Cities", R.cities)}${table("Time zones", R.zones)}${table("Languages", R.langs)}${table("Devices", R.devices)}${table("Browsers", R.browsers)}${table("Systems", R.systems)}${table("Screens and settings", R.screens)}
 <h3>What they did</h3>
 ${table("Sections reached", R.sections)}${table("Time on section", R.dwell)}${table("Active time per visit, by page", R.engaged)}${table("Clicks", R.clicks)}${table("Photos opened", R.photos)}${table("Copied from", R.copies)}${table("Scroll depth reached (%)", R.depth)}${table("Frustrated clicks", R.rage)}${table("Missing pages", R.missing)}${table("Errors", R.errors)}
 <h3>Speed for real visitors</h3>
 ${table("Milliseconds (cls is a score)", R.vitals)}${table("First response by Cloudflare location (ms)", R.colos)}${table("First response by country (ms)", R.ttfbCountry)}${table("Cloudflare's measurement (ms; cls is a score)", R.cfVitals)}
 <h3>Cloudflare Web Analytics (bots excluded; Cloudflare samples, so longer ranges are rounded)</h3>
 ${table("By day", R.cfDays)}${table("Pages", R.cfPages)}${table("Referring sites", R.cfRefs)}${table("Referring pages", R.cfRefPaths)}${table("Countries", R.cfCountries)}${table("Browsers", R.cfBrowsers)}${table("Systems", R.cfOs)}${table("Devices", R.cfDevices)}${table("How they arrived", R.cfNav)}
-<h3>All Cloudflare traffic, every domain on the account, bots and scanners included</h3>
+<h3>All Cloudflare traffic, last ${Math.min(days, 30)} days, every domain on the account, bots and scanners included</h3>
 ${table("By day", R.httpDays)}${table("Countries", R.httpCountries)}${table("Status codes", R.httpStatus)}${table("Browsers", R.httpBrowsers)}${table("Protocols", R.httpProto)}${table("Workers", R.workers)}
 <h3>Raw requests to ${HOST}, last 24 hours, crawlers included</h3>
 ${table("User agents (crawlers and AI bots)", R.zUa)}${table("Addresses", R.zIp)}${table("Networks", R.zAsn)}${table("Paths", R.zPath)}${table("Referrers", R.zRef)}${table("Not found", R.z404)}
