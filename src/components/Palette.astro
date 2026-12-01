@@ -7,6 +7,7 @@ const items: Item[] = [
   { group: "Go to", label: "Work at BlackRock", hint: "section", href: "/#work" },
   { group: "Go to", label: "Projects", hint: "section", href: "/#projects" },
   { group: "Go to", label: "Hackathon results", hint: "section", href: "/#record" },
+  { group: "Go to", label: "About Piyush", hint: "page", href: "/about" },
   { group: "Go to", label: "Contact", hint: "section", href: "/#contact" },
   ...projects.map((p) => ({ group: "Projects", label: p.name, hint: p.kind, href: `/work/${p.slug}` })),
   ...links.map((l) => ({ group: "Elsewhere", label: l.label, hint: l.handle, href: l.href, external: true })),

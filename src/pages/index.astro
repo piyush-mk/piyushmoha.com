@@ -1,4 +1,5 @@
 ---
+import { homeSchema } from "../content/schema";
 import Base from "../layouts/Base.astro";
 import Hero from "../components/Hero.astro";
 import Work from "../components/Work.astro";
@@ -7,7 +8,7 @@ import Desk from "../components/Desk.astro";
 import Record from "../components/Record.astro";
 import Contact from "../components/Contact.astro";
 ---
-<Base>
+<Base schema={homeSchema}>
   <Hero />
   <Experience />
   <Work />

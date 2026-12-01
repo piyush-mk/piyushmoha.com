@@ -81,8 +81,9 @@ section[id] { scroll-margin-top: 40px; }
 }
 
 /* Kinetic letters: width axis driven by script, sensible rest state without it */
-.kinetic { display: inline-flex; flex-wrap: wrap; }
+.kinetic { position: relative; display: inline-flex; flex-wrap: wrap; }
 .kinetic .k { display: inline-block; font-variation-settings: "wdth" 100; transition: font-variation-settings 0.35s var(--ease), color 0.25s; }
+.kinetic .k::before { content: attr(data-c); }
 .kinetic .k.hot { color: var(--accent); }
 .kinetic .sp { width: 0.28em; }
 

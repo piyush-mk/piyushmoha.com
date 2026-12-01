@@ -1,0 +1,62 @@
+---
+import { Image } from "astro:assets";
+import Base from "../layouts/Base.astro";
+import photo from "../assets/piyush-mohapatra.jpg";
+import { achievements, education, experience, links, person, projects } from "../content/profile";
+import { aboutSchema } from "../content/schema";
+---
+<Base
+  title="About Piyush Mohapatra · Software Engineer at BlackRock"
+  description="Who Piyush Mohapatra is: software engineer at BlackRock in Delhi NCR, Manipal graduate, and creator of PortBot, Advaita and InvoiceGuard."
+  schema={aboutSchema}
+>
+  <article class="wrap about">
+    <header>
+      <p class="label">About</p>
+      <h1>Piyush Mohapatra</h1>
+    </header>
+    <Image class="pic" src={photo} alt="Portrait of Piyush Mohapatra, software engineer at BlackRock" widths={[240, 480]} sizes="200px" loading="eager" />
+    <div class="body serif">
+      <p>Piyush Mohapatra is a software engineer at BlackRock, based in {person.location}. The work there includes <a href="/work/portbot">PortBot</a>, an LLM agent that sets up portfolios from plain-English requests, and AutoWebQC, which checks BlackRock's public websites against regulatory and reputational rules.</p>
+
+      <h2>What has Piyush Mohapatra built?</h2>
+      <ul>
+        {projects.map((p) => <li><a href={`/work/${p.slug}`}>{p.name}</a>. {p.line}</li>)}
+      </ul>
+
+      <h2>Where has Piyush worked and studied?</h2>
+      <ul>
+        {experience.map((r) => <li>{r.org}, {r.title}, {r.years}</li>)}
+        <li>{education.school}, {education.degree}, {education.years}</li>
+      </ul>
+
+      <h2>Hackathon results</h2>
+      <ul>
+        {achievements.map((a) => <li>{a.rank}, {a.event}, {a.date}</li>)}
+      </ul>
+
+      <h2>Is this the right Piyush Mohapatra?</h2>
+      <p>Several people share the name. This one is the software engineer at BlackRock, a 2025 graduate of {education.school}, and <strong>piyush-mk</strong> on GitHub.</p>
+
+      <h2>Contact</h2>
+      <ul>
+        {person.email && <li><a href={`mailto:${person.email}`} data-track="out:about:email">{person.email}</a></li>}
+        {links.map((l) => <li><a href={l.href} rel="me noopener noreferrer" target="_blank" data-track={`out:about:${l.label}`}>{l.label}</a></li>)}
+      </ul>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .about { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 32px 16px; padding-block: clamp(48px, 7vw, 110px) 0; align-items: start; }
+  header { grid-column: 1 / -1; display: grid; gap: 16px; border-bottom: 2px solid var(--ink); padding-bottom: 28px; }
+  h1 { font-size: min(var(--step-3), 11vw); font-weight: 850; letter-spacing: -0.03em; }
+  .about :global(.pic) { grid-column: 10 / -1; justify-self: end; grid-row: 2; width: 200px; height: auto; border-radius: 4px; }
+  .body { grid-column: 1 / span 8; grid-row: 2; display: grid; gap: 0.9em; font-size: var(--step-1); line-height: 1.5; max-width: 62ch; }
+  h2 { font-family: var(--f-display); font-size: 1.15em; line-height: 1.2; margin-top: 1em; }
+  ul { margin: 0; padding-left: 1.1em; display: grid; gap: 0.4em; }
+  @media (max-width: 900px) {
+    .body { grid-column: 1 / -1; grid-row: auto; }
+    .about :global(.pic) { grid-column: 1 / -1; grid-row: auto; justify-self: start; width: 120px; }
+  }
+</style>

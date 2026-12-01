@@ -3,14 +3,19 @@ import "../styles/global.css";
 import Nav from "../components/Nav.astro";
 import Palette from "../components/Palette.astro";
 import Footer from "../components/Footer.astro";
+import { summary } from "../content/schema";
 
 interface Props {
   title?: string;
   description?: string;
+  schema?: object;
+  noindex?: boolean;
 }
 const {
-  title = "Piyush Mohapatra · Software Engineer",
-  description = "Software engineer at BlackRock, building software people rely on, from finance systems to classrooms.",
+  title = "Piyush Mohapatra · Software Engineer at BlackRock",
+  description = summary,
+  schema,
+  noindex = false,
 } = Astro.props;
 // Pages build as /name.html; the public URL drops the extension and the index name
 const canonical = new URL(Astro.url.pathname.replace(/(index)?\.html$/, ""), Astro.site).href;
@@ -22,7 +27,14 @@ const canonical = new URL(Astro.url.pathname.replace(/(index)?\.html$/, ""), Ast
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    <meta name="author" content="Piyush Mohapatra" />
+    <meta name="robots" content={noindex ? "noindex" : "index, follow, max-image-preview:large, max-snippet:-1"} />
+    {!noindex && <link rel="canonical" href={canonical} />}
+    <link rel="me" href="https://github.com/piyush-mk" />
+    <link rel="me" href="https://www.linkedin.com/in/mohapatra-piyush" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon-96.png" type="image/png" sizes="96x96" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta name="theme-color" content="#f4f5f2" />
     <meta name="color-scheme" content="light dark" />
@@ -39,6 +51,7 @@ const canonical = new URL(Astro.url.pathname.replace(/(index)?\.html$/, ""), Ast
     <meta name="twitter:image" content={new URL("/og.jpg", Astro.site).href} />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <script is:inline>(function(){try{if(localStorage.getItem("theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}document.documentElement.classList.add("js")})();</script>
+    {schema && <script is:inline type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, "\\u003c")} />}
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>

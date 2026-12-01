@@ -122,3 +122,7 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: deploy -c www-redirect/wrangler.jsonc
+      - name: Tell search engines (IndexNow)
+        if: steps.token.outputs.ready == 'true'
+        continue-on-error: true
+        run: node scripts/indexnow.mjs

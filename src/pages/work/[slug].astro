@@ -1,4 +1,5 @@
 ---
+import { workSchema } from "../../content/schema";
 import Base from "../../layouts/Base.astro";
 import CaseStudy from "../../components/CaseStudy.astro";
 import { projects, type Project } from "../../content/profile";
@@ -8,7 +9,7 @@ export function getStaticPaths() {
 }
 const { p } = Astro.props as { p: Project };
 ---
-<Base title={`${p.name} · Piyush Mohapatra`} description={p.line}>
+<Base title={`${p.name}, ${p.kind} · Piyush Mohapatra`} description={`${p.line} ${p.kind} by Piyush Mohapatra.`} schema={workSchema(p)}>
   <CaseStudy name={p.name} kind={p.kind} year={p.year} status={p.status} line={p.line} stack={p.stack} links={p.links} shot={p.shot} illustration={p.illustration}>
     {p.body.map((para) => <p>{para}</p>)}
   </CaseStudy>

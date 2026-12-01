@@ -19,11 +19,12 @@ const scripts = new Set();
 const styles = new Set();
 for (const file of html) {
   const src = readFileSync(file, "utf8");
-  for (const m of src.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)) if (m[1].trim()) scripts.add(hash(m[1]));
+  for (const m of src.matchAll(/<script(?![^>]*\bsrc=)(?![^>]*application\/ld\+json)[^>]*>([\s\S]*?)<\/script>/g)) if (m[1].trim()) scripts.add(hash(m[1]));
   for (const m of src.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)) if (m[1].trim()) styles.add(hash(m[1]));
   if (/\sstyle="/.test(src)) throw new Error(`${file}: inline style attribute found; move it to CSS so CSP stays strict`);
 }
 
+// JSON-LD blocks are data, never executed, so they need no hash.
 // Cloudflare Web Analytics beacon is the only third party allowed.
 const csp = [
   "default-src 'self'",

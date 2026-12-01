@@ -1,9 +1,10 @@
 ---
+import { workSchema } from "../../content/schema";
 import Base from "../../layouts/Base.astro";
 import CaseStudy from "../../components/CaseStudy.astro";
 import { portbot } from "../../content/profile";
 ---
-<Base title="PortBot · Piyush Mohapatra" description="An LLM agent at BlackRock that turns free-form portfolio requests into validated workflows.">
+<Base title="PortBot, LLM agent at BlackRock · Piyush Mohapatra" schema={workSchema({ slug: "portbot", name: "PortBot", line: portbot.line })} description="An LLM agent at BlackRock that turns free-form portfolio requests into validated workflows. Built by Piyush Mohapatra.">
   <CaseStudy name="PortBot" kind="Production LLM agent, BlackRock" year="2025–26" status="In production" line="The model proposes. Deterministic code decides." stack={portbot.stack} links={[]}>
     <p>Setting up a portfolio meant forms, reference-data lookups and back-and-forth between teams. PortBot lets an operations user describe what they want in plain language and turns it into a request that is valid before it is ever submitted.</p>
     <p>{portbot.metrics.map((m) => `${m.value} ${m.label}`).join(". ")}.</p>

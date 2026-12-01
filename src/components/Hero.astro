@@ -1,7 +1,7 @@
 ---
 import { Image } from "astro:assets";
 import Kinetic from "./Kinetic.astro";
-import photo from "../assets/piyush.jpg";
+import photo from "../assets/piyush-mohapatra.jpg";
 import { person } from "../content/profile";
 ---
 <section class="hero" aria-labelledby="hero-name">
@@ -10,8 +10,8 @@ import { person } from "../content/profile";
     <div class="text">
       <p class="label">{person.role} · {person.location.split(",")[0]}</p>
       <h1 id="hero-name" class="name">
-        <Kinetic text={person.first.toUpperCase()} idle />
-        <Kinetic text={person.last.toUpperCase()} idle />
+        <Kinetic text={person.first} idle />{" "}
+        <Kinetic text={person.last} idle />
       </h1>
       <p class="statement serif">{person.statement}</p>
       <ul class="facts">
@@ -35,7 +35,7 @@ import { person } from "../content/profile";
   .text { grid-column: 1 / span 8; display: grid; gap: clamp(20px, 3vw, 36px); }
   .name {
     display: grid; font-size: min(clamp(52px, 1rem + 6.8vw, 140px), 13vw); font-weight: 850; line-height: 0.8; letter-spacing: -0.035em;
-    cursor: crosshair; user-select: none;
+    cursor: crosshair; user-select: none; text-transform: uppercase;
   }
   .name :global(.kinetic) { display: flex; }
   .statement { font-size: var(--step-2); line-height: 1.12; max-width: 22ch; }
