@@ -25,7 +25,7 @@ const full = Object.fromEntries(
         <li>
           {a.img ? (
             <button class="thumb" type="button" data-lightbox={full[a.img]} data-alt={`Photos from the ${a.event}`} aria-label={`Enlarge photos from the ${a.event}`}>
-              <Image src={images[a.img]} alt="" widths={[240, 480, 800]} sizes="(max-width: 600px) 92vw, 200px" />
+              <Image src={images[a.img]} alt={`Photos from the ${a.event} (${a.date}), Piyush Mohapatra: ${a.rank}`} widths={[240, 480, 800]} sizes="(max-width: 600px) 92vw, 200px" />
             </button>
           ) : (
             <span class="thumb empty mono" aria-hidden="true">{a.date}</span>
@@ -40,7 +40,7 @@ const full = Object.fromEntries(
     </ol>
   </div>
   <dialog class="lightbox" data-lightbox-dialog aria-label="Hackathon photos">
-    <img alt="" data-lightbox-img />
+    <img alt="Hackathon photos" data-lightbox-img />
     <button class="close mono" type="button" data-lightbox-close>Close</button>
   </dialog>
 </section>
