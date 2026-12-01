@@ -121,18 +121,22 @@ function draw(f: Field) {
   }
 }
 
-function frame() {
+let lastDraw = 0;
+function frame(now = 0) {
+  // 30 frames a second is plenty for a slow drift and halves the work
+  if (now - lastDraw < 30) { requestAnimationFrame(frame); return; }
+  lastDraw = now;
   let any = false;
   for (const f of fields) {
-    f.bump += (f.bumpTarget - f.bump) * 0.07;
+    f.bump += (f.bumpTarget - f.bump) * 0.135;
     let settling = Math.abs(f.bumpTarget - f.bump) > 0.002;
     for (const p of f.peaks) {
-      p.boost += (p.target - p.boost) * 0.1;
+      p.boost += (p.target - p.boost) * 0.19;
       if (Math.abs(p.target - p.boost) > 0.002) settling = true;
     }
     if (f.visible && (!reduce || settling)) { draw(f); any = true; }
   }
-  t += 0.006;
+  t += 0.012;
   running = any && !document.hidden;
   if (running) requestAnimationFrame(frame);
 }

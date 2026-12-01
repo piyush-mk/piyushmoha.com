@@ -7,6 +7,7 @@
     "build": "astro build && node scripts/csp.mjs",
     "preview": "wrangler dev",
     "check": "astro check",
+    "stats": "node scripts/stats.mjs",
     "deploy": "npm run build && wrangler deploy"
   },
   "dependencies": {

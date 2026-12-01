@@ -5,6 +5,7 @@ dist/
 .dev.vars*
 .env*
 *.log
+stats.html
 .DS_Store
 # raw profile extraction contains private contact details; never commit
 private/

@@ -30,8 +30,11 @@ Manual deploy: `npm run deploy`. `.gitlab-ci.yml` is a dormant mirror of the sam
 
 ## Analytics
 
-Cloudflare Web Analytics (cookieless) for page views, plus first-party events written to Workers Analytics Engine.
-No cookies, no IP addresses, no cross-site identifiers. Visitors with Do Not Track or Global Privacy Control send nothing.
+Cloudflare Web Analytics (cookieless) for page views, plus first-party events written to Workers Analytics Engine:
+views, sections, active time, clicks, Core Web Vitals and errors. `npm run stats` (or `npm run stats -- 30`) writes a private report
+to `stats.html`; it needs `CF_STATS_TOKEN=...` in `.env.stats`, a token with only Account Analytics: Read.
+Tag links you share with `?ref=name` to see them under Campaigns.
+No cookies, nothing stored on the device, no IP addresses, no cross-site identifiers; location is country and city. Visitors with Do Not Track or Global Privacy Control send nothing.
 
 ## Search
 

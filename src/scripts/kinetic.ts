@@ -50,17 +50,20 @@ export function initKinetic() {
     addEventListener("pointermove", (e) => {
       if (e.pointerType === "touch") return;
       px = e.clientX; py = e.clientY;
-      if (!queued) { queued = true; requestAnimationFrame(apply); }
+      if (!queued) { queued = true; requestAnimationFrame(() => { apply(); wake(); }); }
     }, { passive: true });
   }
-  document.addEventListener("pointerleave", () => { px = py = -1; groups.forEach((g) => (g.near = false)); });
+  document.addEventListener("pointerleave", () => { px = py = -1; groups.forEach((g) => (g.near = false)); wake(); });
 
   // One gentle wave across "idle" groups on load, then everything settles back to rest.
   // Letters away from the pointer always ease back to their normal width.
   const introEnd = performance.now() + 1600;
+  let looping = false;
   const rest = () => {
+    let moving = false;
     const now = performance.now();
     const intro = now < introEnd;
+    if (intro) moving = true;
     for (const g of groups) {
       if (!g.visible || g.near) continue;
       g.letters.forEach((s, i) => {
@@ -75,7 +78,10 @@ export function initKinetic() {
         }
       });
     }
-    requestAnimationFrame(rest);
+    // Keep looping only during the intro; pointer moves restart it
+    looping = moving;
+    if (looping) requestAnimationFrame(rest);
   };
-  if (!reduce) requestAnimationFrame(rest);
+  const wake = () => { if (!looping && !reduce) { looping = true; requestAnimationFrame(rest); } };
+  wake();
 }
