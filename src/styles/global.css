@@ -1,8 +1,9 @@
-@import "@fontsource-variable/archivo/wdth.css";
-@import "@fontsource-variable/newsreader/opsz.css";
-@import "@fontsource-variable/newsreader/opsz-italic.css";
 @import "@fontsource/dm-mono/400.css";
 @import "@fontsource/dm-mono/500.css";
+
+/* Trimmed to the letters and weights this site uses; see scripts/fonts.py */
+@font-face { font-family: "Archivo Variable"; src: url("../assets/fonts/archivo.woff2") format("woff2"); font-weight: 400 900; font-stretch: 90% 125%; font-display: swap; }
+@font-face { font-family: "Newsreader Variable"; src: url("../assets/fonts/newsreader.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 
 /* Layout: a 12-column Swiss grid on survey paper. Kinetic Archivo for display,
    Newsreader for statements, DM Mono for every number and label. */
@@ -60,10 +61,12 @@ a:hover { color: var(--accent); }
 h1, h2, h3 { margin: 0; font-weight: 800; line-height: 0.9; letter-spacing: -0.02em; text-wrap: balance; }
 p { margin: 0; }
 
+main { overflow-x: clip; } /* nothing inside may widen the page */
 .wrap { max-width: var(--max); margin-inline: auto; padding-inline: var(--gutter); }
 .mono { font-family: var(--f-mono); font-size: var(--step--1); letter-spacing: 0.04em; }
 .label { font-family: var(--f-mono); font-size: var(--step--1); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .serif { font-family: var(--f-serif); font-weight: 400; letter-spacing: -0.01em; }
+.serif strong, .serif b { font-weight: inherit; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .num { font-variant-numeric: tabular-nums; }
 

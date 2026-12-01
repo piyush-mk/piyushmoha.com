@@ -48,21 +48,37 @@ function size(f: Field) {
   f.cell = r.width < 700 ? 11 : 8;
 }
 
-function height(f: Field, u: number, v: number) {
-  const aspect = f.w / Math.max(f.h, 1);
-  let z = 0;
-  for (const p of f.peaks) {
-    const dx = (u - p.x) * aspect;
-    const dy = v - p.y;
-    z += (p.h + p.boost) * Math.exp(-(dx * dx + dy * dy) / 0.06);
-  }
-  if (f.bump > 0.001) {
-    const dx = (u - f.mx) * aspect;
-    const dy = v - f.my;
-    z += f.bump * 0.75 * Math.exp(-(dx * dx + dy * dy) / 0.012);
-  }
+// Each hill is a Gaussian, which splits into a column part times a row part, and so do the
+// slow waves. Working those out once per column and row avoids exp/sin for every grid point.
+function heights(f: Field, cols: number, rows: number) {
+  const { w, h, cell } = f;
+  const aspect = w / Math.max(h, 1);
   const s = t * f.drift;
-  z += 0.07 * Math.sin(u * 7 + s) * Math.cos(v * 5 - s * 0.7) + 0.04 * Math.sin((u + v) * 13 - s * 1.3);
+  const hills = f.peaks.map((p) => ({ x: p.x, y: p.y, k: p.h + p.boost, spread: 0.06 }));
+  if (f.bump > 0.001) hills.push({ x: f.mx, y: f.my, k: f.bump * 0.75, spread: 0.012 });
+  const n = cols + 1;
+  const z = new Float32Array(n * (rows + 1));
+  const col = new Float32Array(n);
+  for (const p of hills) {
+    for (let i = 0; i < n; i++) { const dx = ((i * cell) / w - p.x) * aspect; col[i] = p.k * Math.exp(-(dx * dx) / p.spread); }
+    for (let j = 0; j <= rows; j++) {
+      const dy = (j * cell) / h - p.y;
+      const row = Math.exp(-(dy * dy) / p.spread);
+      for (let i = 0, o = j * n; i < n; i++) z[o + i] += col[i] * row;
+    }
+  }
+  const wave = new Float32Array(n), sinU = new Float32Array(n), cosU = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const u = (i * cell) / w;
+    wave[i] = 0.07 * Math.sin(u * 7 + s);
+    sinU[i] = 0.04 * Math.sin(u * 13 - s * 1.3);
+    cosU[i] = 0.04 * Math.cos(u * 13 - s * 1.3);
+  }
+  for (let j = 0; j <= rows; j++) {
+    const v = (j * cell) / h;
+    const cv = Math.cos(v * 5 - s * 0.7), cv13 = Math.cos(v * 13), sv13 = Math.sin(v * 13);
+    for (let i = 0, o = j * n; i < n; i++) z[o + i] += wave[i] * cv + sinU[i] * cv13 + cosU[i] * sv13;
+  }
   return z;
 }
 
@@ -71,43 +87,45 @@ function draw(f: Field) {
   ctx.clearRect(0, 0, w, h);
   const cols = Math.ceil(w / cell);
   const rows = Math.ceil(h / cell);
-  const grid: Float32Array[] = [];
-  for (let j = 0; j <= rows; j++) {
-    const row = new Float32Array(cols + 1);
-    for (let i = 0; i <= cols; i++) row[i] = height(f, (i * cell) / w, (j * cell) / h);
-    grid.push(row);
-  }
+  const n = cols + 1;
+  const z = heights(f, cols, rows);
   const step = 1.1 / f.levels;
-  for (let L = 1; L <= f.levels; L++) {
-    const lv = L * step - 0.05;
-    const major = L % 4 === 0;
-    ctx.beginPath();
-    ctx.lineWidth = major ? 1.15 : 0.7;
-    ctx.strokeStyle = `rgb(${rgb} / ${major ? 0.62 : 0.3})`;
-    for (let j = 0; j < rows; j++) {
-      const r0 = grid[j], r1 = grid[j + 1];
-      for (let i = 0; i < cols; i++) {
-        const a = r0[i], b = r0[i + 1], c = r1[i + 1], d = r1[i];
+  const paths = Array.from({ length: f.levels + 1 }, () => new Path2D());
+  for (let j = 0; j < rows; j++) {
+    for (let i = 0; i < cols; i++) {
+      const o = j * n + i;
+      const a = z[o], b = z[o + 1], c = z[o + n + 1], d = z[o + n];
+      const lo = Math.min(a, b, c, d), hi = Math.max(a, b, c, d);
+      // Only the levels that cross this cell
+      const last = Math.min(f.levels, Math.ceil((hi + 0.05) / step));
+      for (let L = Math.max(1, Math.floor((lo + 0.05) / step)); L <= last; L++) {
+        const lv = L * step - 0.05;
         const code = (a > lv ? 8 : 0) | (b > lv ? 4 : 0) | (c > lv ? 2 : 0) | (d > lv ? 1 : 0);
         if (code === 0 || code === 15) continue;
+        const path = paths[L];
         const x = i * cell, y = j * cell;
         const tx = x + cell * ((lv - a) / (b - a)), ty = y;
         const rx = x + cell, ry = y + cell * ((lv - b) / (c - b));
         const bx = x + cell * ((lv - d) / (c - d)), by = y + cell;
         const lx = x, ly = y + cell * ((lv - a) / (d - a));
         switch (code) {
-          case 1: case 14: ctx.moveTo(lx, ly); ctx.lineTo(bx, by); break;
-          case 2: case 13: ctx.moveTo(bx, by); ctx.lineTo(rx, ry); break;
-          case 3: case 12: ctx.moveTo(lx, ly); ctx.lineTo(rx, ry); break;
-          case 4: case 11: ctx.moveTo(tx, ty); ctx.lineTo(rx, ry); break;
-          case 6: case 9: ctx.moveTo(tx, ty); ctx.lineTo(bx, by); break;
-          case 7: case 8: ctx.moveTo(lx, ly); ctx.lineTo(tx, ty); break;
-          case 5: ctx.moveTo(lx, ly); ctx.lineTo(tx, ty); ctx.moveTo(bx, by); ctx.lineTo(rx, ry); break;
-          case 10: ctx.moveTo(tx, ty); ctx.lineTo(rx, ry); ctx.moveTo(lx, ly); ctx.lineTo(bx, by); break;
+          case 1: case 14: path.moveTo(lx, ly); path.lineTo(bx, by); break;
+          case 2: case 13: path.moveTo(bx, by); path.lineTo(rx, ry); break;
+          case 3: case 12: path.moveTo(lx, ly); path.lineTo(rx, ry); break;
+          case 4: case 11: path.moveTo(tx, ty); path.lineTo(rx, ry); break;
+          case 6: case 9: path.moveTo(tx, ty); path.lineTo(bx, by); break;
+          case 7: case 8: path.moveTo(lx, ly); path.lineTo(tx, ty); break;
+          case 5: path.moveTo(lx, ly); path.lineTo(tx, ty); path.moveTo(bx, by); path.lineTo(rx, ry); break;
+          case 10: path.moveTo(tx, ty); path.lineTo(rx, ry); path.moveTo(lx, ly); path.lineTo(bx, by); break;
         }
       }
     }
-    ctx.stroke();
+  }
+  for (let L = 1; L <= f.levels; L++) {
+    const major = L % 4 === 0;
+    ctx.lineWidth = major ? 1.15 : 0.7;
+    ctx.strokeStyle = `rgb(${rgb} / ${major ? 0.62 : 0.3})`;
+    ctx.stroke(paths[L]);
   }
   // Highlight boosted peaks with a survey mark
   for (const p of f.peaks) {

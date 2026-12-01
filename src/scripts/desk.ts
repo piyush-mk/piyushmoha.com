@@ -34,19 +34,28 @@ export function initDesk() {
       e.preventDefault();
       bar.setPointerCapture(e.pointerId);
       const sx = e.clientX - dx, sy = e.clientY - dy;
+      // Keep the whole window on the desk
+      const d = desk.getBoundingClientRect(), r = w.getBoundingClientRect();
+      const minX = dx + d.left - r.left, maxX = dx + d.right - r.right;
+      const minY = dy + d.top - r.top, maxY = dy + d.bottom - r.bottom;
+      const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, Math.min(lo, hi)), Math.max(lo, hi));
       const move = (ev: PointerEvent) => {
-        dx = ev.clientX - sx;
-        dy = ev.clientY - sy;
+        dx = clamp(ev.clientX - sx, minX, maxX);
+        dy = clamp(ev.clientY - sy, minY, maxY);
         w.style.transform = `translate(${dx}px, ${dy}px)`;
       };
       const up = () => {
         bar.removeEventListener("pointermove", move);
         bar.removeEventListener("pointerup", up);
+        bar.removeEventListener("pointercancel", up);
         track("desk", `drag:${w.dataset.win}`);
       };
       bar.addEventListener("pointermove", move);
       bar.addEventListener("pointerup", up);
+      bar.addEventListener("pointercancel", up);
     });
+    // A resize changes the desk, so moved windows go home
+    addEventListener("resize", () => { if (dx || dy) { dx = dy = 0; w.style.transform = ""; } });
   });
 
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { threshold: 0.25 }).observe(desk);
