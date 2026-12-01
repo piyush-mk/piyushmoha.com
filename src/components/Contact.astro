@@ -16,6 +16,7 @@ import { links, person } from "../content/profile";
         <button class="copy mono" type="button" data-copy={person.email}>Copy</button>
       </div>
     )}
+    <p class="now mono">{person.currently}</p>
     <ul class="links">
       {links.map((l) => (
         <li>
@@ -36,6 +37,7 @@ import { links, person } from "../content/profile";
   .addr { font-size: var(--step-2); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; overflow-wrap: anywhere; }
   .copy { border: 1px solid var(--line); background: transparent; color: var(--ink); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
   .copy:hover { border-color: var(--accent); color: var(--accent); }
+  .now { margin-top: 14px; color: var(--muted); }
   .links { list-style: none; margin: clamp(40px, 6vw, 72px) 0 0; padding: 0; border-top: 2px solid var(--ink); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 40px; }
   .links li { border-bottom: 1px solid var(--line); }
   .links a { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 18px 0; text-decoration: none; }

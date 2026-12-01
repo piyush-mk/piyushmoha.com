@@ -6,7 +6,8 @@ export const person = {
   first: "Piyush",
   last: "Mohapatra",
   role: "Software Engineer",
-  location: "Delhi NCR, India",
+  location: "Gurugram, India",
+  currently: "Currently in Bengaluru / Gurgaon", // small line by the email address
   statement: "I build software people rely on, from finance systems to classrooms.",
   email: "hello@piyushmoha.com" as string | null, // Cloudflare Email Routing forwards this to Gmail
 };
@@ -186,7 +187,7 @@ export const achievements: { rank: string; event: string; img?: HackImage; date:
   { rank: "Top 10", event: "Pocket FM x Sarvam x OpenAI, Zero to One", img: "pocketfm", date: "2026" },
   { rank: "Top 10", event: "Meta x PyTorch OpenEnv Hackathon", img: "meta-pytorch", date: "2026" },
   { rank: "Finalist", event: "Goldman Sachs India Quant Hackathon", img: "goldman", date: "2024" },
-  { rank: "Best Use of Data", event: "NASA Space Apps, Bengaluru", img: "nasa", date: "2023" },
+  { rank: "Global Honorable Mention", event: "NASA Space Apps Challenge, and Best Use of Data in Bengaluru", img: "nasa", date: "2023" },
   { rank: "Winner", event: "HackNITR 4.0", img: "hacknitr", date: "2023" },
 ];
 

@@ -15,6 +15,7 @@ export const GET: APIRoute = () => {
     `## Projects\n\n${projects.map((p) => `- [${p.name}](${SITE}/work/${p.slug}): ${p.kind}, ${p.year}. ${p.line}${p.status ? ` Status: ${p.status}.` : ""}`).join("\n")}`,
     `## Hackathons\n\n${achievements.map((a) => `- ${a.rank}, ${a.event} (${a.date})`).join("\n")}`,
     `## Stack\n\n${stack.join(", ")}`,
+    `${person.currently}.`,
     `## Links\n\n- [About](${SITE}/about)\n${links.map((l) => `- [${l.label}](${l.href})`).join("\n")}${person.email ? `\n- Email: ${person.email}` : ""}`,
   ];
   return new Response(out.join("\n\n") + "\n", { headers: { "Content-Type": "text/plain; charset=utf-8" } });
