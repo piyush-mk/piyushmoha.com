@@ -1,21 +1,21 @@
 ---
-import { Image } from "astro:assets";
 import Base from "../layouts/Base.astro";
-import photo from "../assets/piyush-mohapatra.jpg";
+import Portrait from "../components/Portrait.astro";
 import { achievements, education, experience, links, person, projects } from "../content/profile";
 import { aboutSchema } from "../content/schema";
 ---
 <Base
-  title="About Piyush Mohapatra · Software Engineer at BlackRock"
+  title="Who is Piyush Mohapatra? Software Engineer at BlackRock"
   description="Who Piyush Mohapatra is: software engineer at BlackRock in Delhi NCR, Manipal graduate, and creator of PortBot, Advaita and InvoiceGuard."
   schema={aboutSchema}
+  image={{ path: "/piyush-mohapatra.jpg", width: 740, height: 740, alt: "Piyush Mohapatra, software engineer at BlackRock" }}
 >
   <article class="wrap about">
     <header>
       <p class="label">About</p>
       <h1>Piyush Mohapatra</h1>
     </header>
-    <Image class="pic" src={photo} alt="Portrait of Piyush Mohapatra, software engineer at BlackRock" widths={[120, 240, 400]} sizes="(max-width: 900px) 120px, 200px" loading="eager" />
+    <Portrait class="pic" alt="Portrait of Piyush Mohapatra, software engineer at BlackRock" sizes="(max-width: 900px) 120px, 200px" />
     <div class="body serif">
       <p>Piyush Mohapatra is a software engineer at BlackRock, based in {person.location}. The work there includes <a href="/work/portbot">PortBot</a>, an LLM agent that sets up portfolios from plain-English requests, and AutoWebQC, which checks BlackRock's public websites against regulatory and reputational rules.</p>
 
@@ -39,7 +39,7 @@ import { aboutSchema } from "../content/schema";
       <p>Several people share the name. This one is the software engineer at BlackRock, a 2025 graduate of {education.school}, and <strong>piyush-mk</strong> on GitHub.</p>
 
       <h2>Privacy on this site</h2>
-      <p>Visits are counted without cookies or anything stored on your device: pages and sections read, time spent, clicks, load speed, browser type, and rough location (country and city). The counters do not keep IP addresses. If your browser sends Do Not Track or Global Privacy Control, this site's own counters record nothing. Cloudflare Web Analytics, also cookieless, counts page views.</p>
+      <p>Visits are counted without cookies or anything stored on your device. The counters record pages and sections read, time spent, clicks, load speed, the page that linked here, browser, screen and language, plus your IP address, network provider and the approximate location they suggest. Records are kept for up to three months, only to understand who finds the site and how well it works. They are not sold, and are held by Cloudflare, which hosts the site. If your browser sends Do Not Track or Global Privacy Control, these counters record nothing. Cloudflare also keeps its own traffic analytics.</p>
 
       <h2>Contact</h2>
       <ul>

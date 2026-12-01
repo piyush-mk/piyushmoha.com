@@ -9,6 +9,11 @@ const id = `${SITE}/#person`;
 export const summary =
   "Piyush Mohapatra is a software engineer at BlackRock in Delhi NCR, India, building LLM agents and finance systems. Winner, Paytm x Sarvam AI Buildathon 2026.";
 
+const photo = {
+  "@type": "ImageObject", "@id": `${SITE}/#photo`, url: `${SITE}/piyush-mohapatra.jpg`, contentUrl: `${SITE}/piyush-mohapatra.jpg`,
+  width: 740, height: 740, caption: `${person.name}, ${person.role} at BlackRock`, representativeOfPage: true,
+};
+
 const personNode = {
   "@type": "Person",
   "@id": id,
@@ -17,7 +22,7 @@ const personNode = {
   familyName: person.last,
   alternateName: "piyush-mk",
   url: `${SITE}/`,
-  image: `${SITE}/piyush-mohapatra.jpg`,
+  image: photo,
   jobTitle: person.role,
   description: summary,
   disambiguatingDescription: `Software engineer at BlackRock, ${education.school} graduate (2025), creator of Advaita and InvoiceGuard.`,
@@ -32,7 +37,7 @@ const personNode = {
 const siteNode = { "@type": "WebSite", "@id": `${SITE}/#site`, url: `${SITE}/`, name: person.name, inLanguage: "en", publisher: { "@id": id } };
 const graph = (...nodes: object[]) => ({ "@context": "https://schema.org", "@graph": nodes });
 const page = (type: string, url: string, name: string) => ({
-  "@type": type, "@id": `${url}#page`, url, name, dateModified: `${UPDATED}T00:00:00+05:30`, isPartOf: { "@id": `${SITE}/#site` }, mainEntity: { "@id": id },
+  "@type": type, "@id": `${url}#page`, url, name, dateModified: `${UPDATED}T00:00:00+05:30`, isPartOf: { "@id": `${SITE}/#site` }, mainEntity: { "@id": id }, primaryImageOfPage: { "@id": photo["@id"] },
 });
 
 export const homeSchema = graph(siteNode, personNode, page("ProfilePage", `${SITE}/`, `${person.name}, ${person.role} at BlackRock`));

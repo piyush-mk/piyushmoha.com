@@ -1,0 +1,18 @@
+---
+// The one portrait. Browsers get small WebP files; crawlers get the JPEG at a fixed address,
+// the same one named in the sitemap, the structured data and the thumbnail tag.
+import { getImage } from "astro:assets";
+import photo from "../assets/piyush-mohapatra.jpg";
+interface Props { alt: string; sizes: string; class?: string; priority?: boolean }
+const { alt, sizes, class: cls, priority } = Astro.props;
+const webp = await getImage({ src: photo, format: "webp", widths: [120, 240, 360, 480] });
+---
+<picture>
+  <source type="image/webp" srcset={webp.srcSet.attribute} sizes={sizes} />
+  <img class={cls} src="/piyush-mohapatra.jpg" alt={alt} width="740" height="740" loading="eager" decoding="async" fetchpriority={priority ? "high" : undefined} />
+</picture>
+
+<style>
+  /* Layout treats the img as if the picture were not there */
+  picture { display: contents; }
+</style>

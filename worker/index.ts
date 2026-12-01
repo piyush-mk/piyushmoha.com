@@ -1,5 +1,6 @@
 // Serves the static site and one first-party endpoint, POST /api/e, that counts events
-// into Workers Analytics Engine. No cookies; IPs and user agents are never stored.
+// into Workers Analytics Engine. No cookies. Network details (address, provider, rough location) are
+// stored with each event for Analytics Engine's three-month retention; the notice is on /about.
 
 interface Env {
   ASSETS: Fetcher;
@@ -26,7 +27,7 @@ function device(ua: string) {
   if (/mobile|android|iphone/i.test(ua)) return "mobile";
   return "desktop";
 }
-// Family only, never the full user agent
+// Family and major version, never the full user agent
 function browser(ua: string) {
   if (/edg/i.test(ua)) return "Edge";
   if (/opr\//i.test(ua)) return "Opera";
@@ -46,6 +47,15 @@ function os(ua: string) {
   return "Other";
 }
 
+function version(ua: string) {
+  return /(?:edga?|opr|samsungbrowser|firefox|fxios|crios|version)\/(\d+)/i.exec(ua)?.[1] ?? /chrome\/(\d+)/i.exec(ua)?.[1] ?? "";
+}
+
+type Geo = {
+  country?: string; region?: string; city?: string; postalCode?: string; timezone?: string; colo?: string; latitude?: string; longitude?: string;
+  asn?: number; asOrganization?: string; httpProtocol?: string; tlsVersion?: string; clientTcpRtt?: number;
+};
+
 async function collect(req: Request, env: Env) {
   if (req.method !== "POST") return empty(405);
   const origin = req.headers.get("Origin") ?? "";
@@ -54,11 +64,11 @@ async function collect(req: Request, env: Env) {
   const ua = req.headers.get("User-Agent") ?? "";
   const kind = device(ua);
   if (kind === "bot") return empty(204);
-  // The address is only a rate-limit key here; it is not written anywhere
-  if (env.LIMIT && !(await env.LIMIT.limit({ key: req.headers.get("CF-Connecting-IP") ?? "none" })).success) return empty(429);
+  const ip = req.headers.get("CF-Connecting-IP") ?? "";
+  if (env.LIMIT && !(await env.LIMIT.limit({ key: ip || "none" })).success) return empty(429);
   if (Number(req.headers.get("Content-Length") ?? "0") > MAX_BODY) return empty(413);
 
-  let data: { id?: unknown; p?: unknown; r?: unknown; s?: unknown; events?: unknown };
+  let data: { id?: unknown; p?: unknown; r?: unknown; s?: unknown; c?: unknown; l?: unknown; events?: unknown };
   try {
     const text = await req.text();
     if (text.length > MAX_BODY) return empty(413);
@@ -73,7 +83,12 @@ async function collect(req: Request, env: Env) {
   const visit = typeof data.id === "string" && /^[0-9a-f]{12}$/.test(data.id) ? data.id : "";
   const ref = str(data.r, 80);
   const source = str(data.s, 60);
-  const cf = (req as Request & { cf?: { country?: string; city?: string; colo?: string } }).cf;
+  const cf = (req as Request & { cf?: Geo }).cf;
+  const network = cf?.asn ? `AS${cf.asn} ${cf.asOrganization ?? ""}`.slice(0, 80) : "";
+  const context = str(data.c, 120); // screen, pixel ratio, input, theme, connection, time zone
+  const landing = str(data.l, 160); // query string on arrival
+  const lang = (req.headers.get("Accept-Language") ?? "").split(",")[0]!.slice(0, 20);
+  const protocol = [cf?.httpProtocol, cf?.tlsVersion].filter(Boolean).join(" ");
 
   let stored = 0;
   for (const item of list as { e?: unknown; v?: unknown; n?: unknown }[]) {
@@ -83,8 +98,9 @@ async function collect(req: Request, env: Env) {
     // Column order is read by scripts/stats.mjs; only ever append
     env.EVENTS?.writeDataPoint({
       indexes: [e],
-      blobs: [e, str(item.v, 80), p, cf?.country ?? "XX", kind, visit, ref, source, browser(ua), os(ua), cf?.city ?? "", cf?.colo ?? ""],
-      doubles: [1, n],
+      blobs: [e, str(item.v, 80), p, cf?.country ?? "XX", kind, visit, ref, source, browser(ua), os(ua), cf?.city ?? "", cf?.colo ?? "",
+        ip, cf?.region ?? "", cf?.postalCode ?? "", cf?.timezone ?? "", network, lang, context, [version(ua), protocol, landing].join("|")],
+      doubles: [1, n, Number(cf?.latitude) || 0, Number(cf?.longitude) || 0, cf?.clientTcpRtt ?? 0],
     });
     stored++;
   }

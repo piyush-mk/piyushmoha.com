@@ -12,12 +12,14 @@ interface Props {
   description?: string;
   schema?: object;
   noindex?: boolean;
+  image?: { path: string; width: number; height: number; alt: string };
 }
 const {
   title = "Piyush Mohapatra · Software Engineer at BlackRock",
   description = summary,
   schema,
   noindex = false,
+  image = { path: "/og.jpg", width: 1200, height: 630, alt: "Piyush Mohapatra, Software Engineer at BlackRock" },
 } = Astro.props;
 // Pages build as /name.html; the public URL drops the extension and the index name
 const canonical = new URL(Astro.url.pathname.replace(/(index)?\.html$/, ""), Astro.site).href;
@@ -49,12 +51,13 @@ const canonical = new URL(Astro.url.pathname.replace(/(index)?\.html$/, ""), Ast
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:site_name" content="Piyush Mohapatra" />
-    <meta property="og:image" content={new URL("/og.jpg", Astro.site).href} />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Piyush Mohapatra, Software Engineer at BlackRock" />
+    <meta property="og:image" content={new URL(image.path, Astro.site).href} />
+    <meta property="og:image:width" content={String(image.width)} />
+    <meta property="og:image:height" content={String(image.height)} />
+    <meta property="og:image:alt" content={image.alt} />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:image" content={new URL("/og.jpg", Astro.site).href} />
+    <meta name="twitter:image" content={new URL(image.path, Astro.site).href} />
+    <meta name="thumbnail" content={new URL("/piyush-mohapatra.jpg", Astro.site).href} />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <script is:inline>(function(){try{if(localStorage.getItem("theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}document.documentElement.classList.add("js")})();</script>
     {schema && <script is:inline type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, "\\u003c")} />}

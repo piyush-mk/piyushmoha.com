@@ -15,13 +15,19 @@ const ref = (() => {
 })();
 const internal = ref === location.hostname;
 const source = [params.get("utm_source") ?? params.get("ref"), params.get("utm_campaign")].filter(Boolean).join("/").slice(0, 60);
+// What the visitor is looking at the site with
+const conn = (navigator as Navigator & { connection?: { effectiveType?: string } }).connection?.effectiveType ?? "?";
+const context = enabled
+  ? [`${screen.width}x${screen.height}`, `${Math.round(devicePixelRatio * 100) / 100}x`, navigator.maxTouchPoints ? "touch" : "mouse",
+      matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light", conn, Intl.DateTimeFormat().resolvedOptions().timeZone].join(" ")
+  : "";
 let timer = 0;
 
 function flush() {
   clearTimeout(timer);
   timer = 0;
   while (queue.length) {
-    const body = JSON.stringify({ id: visit, p: location.pathname.slice(0, 120), r: internal ? "" : ref.slice(0, 80), s: source, events: queue.splice(0, 20) });
+    const body = JSON.stringify({ id: visit, p: location.pathname.slice(0, 120), r: internal ? "" : ref.slice(0, 80), s: source, c: context, l: location.search.slice(0, 160), events: queue.splice(0, 20) });
     try {
       navigator.sendBeacon("/api/e", new Blob([body], { type: "application/json" }));
     } catch {
@@ -132,6 +138,26 @@ export function initTracking() {
   };
   document.addEventListener("click", onClick);
   document.addEventListener("auxclick", (e) => { if (e.button === 1) onClick(e); });
+
+  // Copying (where, never what), printing, and coming back to the tab
+  document.addEventListener("copy", () => {
+    const at = getSelection()?.anchorNode?.parentElement?.closest("section[id]")?.id;
+    track("copy", at ?? location.pathname, active);
+  });
+  addEventListener("beforeprint", () => track("print", location.pathname, active));
+  let left = 0;
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) left = performance.now();
+    else if (left) track("return", "", (performance.now() - left) / 1000);
+  });
+  // Three quick clicks in one spot usually mean something looks clickable and isn't
+  let quick: { x: number; y: number; t: number }[] = [];
+  document.addEventListener("click", (e) => {
+    const { clientX: x, clientY: y, timeStamp: t } = e;
+    quick = [...quick.filter((c) => t - c.t < 1000 && Math.hypot(c.x - x, c.y - y) < 30), { x, y, t }];
+    if (quick.length === 3) { const el = e.target as Element; track("rage", `${el.closest("[id]")?.id ?? ""} ${el.tagName.toLowerCase()}`, active); }
+  });
+  if (document.title.startsWith("Not found")) track("notfound", location.pathname);
 
   // Things that went wrong for a real visitor
   let errors = 0;

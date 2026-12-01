@@ -1,7 +1,6 @@
 ---
-import { Image } from "astro:assets";
 import Kinetic from "./Kinetic.astro";
-import photo from "../assets/piyush-mohapatra.jpg";
+import Portrait from "./Portrait.astro";
 import { person } from "../content/profile";
 ---
 <section class="hero" aria-labelledby="hero-name">
@@ -23,7 +22,7 @@ import { person } from "../content/profile";
       </ul>
     </div>
     <figure class="photo">
-      <Image src={photo} alt="Piyush Mohapatra on a London street, smiling, with a camera in hand" widths={[120, 240, 360, 480]} sizes="(max-width: 900px) 120px, 240px" loading="eager" fetchpriority="high" />
+      <Portrait alt="Piyush Mohapatra, software engineer at BlackRock, smiling on a London street" sizes="(max-width: 900px) 120px, 240px" priority />
     </figure>
   </div>
 </section>
