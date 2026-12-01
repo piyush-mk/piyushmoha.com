@@ -57,7 +57,7 @@ export const experience: Role[] = [
     ],
   },
   {
-    org: "BlackRock", title: "Software Intern", years: "Jan – Jul 2025",
+    org: "BlackRock", title: "Software Intern", years: "Jan – Jun 2025",
     points: [
       "Built Contract 360, which replaced Excel and macro reviews with generated exceptions, assignment tracking and audit trails. Saved 50+ hours a month.",
       "Automated daily portfolio data-quality checks in Python and SQL.",
