@@ -32,3 +32,11 @@ Manual deploy: `npm run deploy`. `.gitlab-ci.yml` is a dormant mirror of the sam
 
 Cloudflare Web Analytics (cookieless) for page views, plus first-party events written to Workers Analytics Engine.
 No cookies, no IP addresses, no cross-site identifiers. Visitors with Do Not Track or Global Privacy Control send nothing.
+
+## Search
+
+`src/content/schema.ts` holds the structured data; bump `UPDATED` there when content changes. `/llms.txt`, `/sitemap.xml` and `/about` are
+generated from `profile.ts`. Keep the `google-site-verification` tag in `Base.astro`; Search Console needs it to stay verified.
+Each deploy pings IndexNow (`scripts/indexnow.mjs`).
+
+The deploy token `github-actions-piyush-mptra` expires on 25 October 2027.
