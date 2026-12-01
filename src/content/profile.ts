@@ -8,7 +8,9 @@ export const person = {
   role: "Software Engineer",
   location: "Gurugram, India",
   currently: "Currently in Bengaluru / Gurgaon", // small line by the email address
-  statement: "I build software people rely on, from finance systems to classrooms.",
+  field: "Applied AI",
+  statement: "I build LLM agents and the backends they run on.",
+  focus: ["Agent orchestration", "LLM research", "Distributed systems", "Backend engineering"],
   email: "hello@piyushmoha.com" as string | null, // Cloudflare Email Routing forwards this to Gmail
 };
 
