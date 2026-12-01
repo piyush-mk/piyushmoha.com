@@ -32,7 +32,7 @@ const personNode = {
 const siteNode = { "@type": "WebSite", "@id": `${SITE}/#site`, url: `${SITE}/`, name: person.name, inLanguage: "en", publisher: { "@id": id } };
 const graph = (...nodes: object[]) => ({ "@context": "https://schema.org", "@graph": nodes });
 const page = (type: string, url: string, name: string) => ({
-  "@type": type, "@id": `${url}#page`, url, name, dateModified: UPDATED, isPartOf: { "@id": `${SITE}/#site` }, mainEntity: { "@id": id },
+  "@type": type, "@id": `${url}#page`, url, name, dateModified: `${UPDATED}T00:00:00+05:30`, isPartOf: { "@id": `${SITE}/#site` }, mainEntity: { "@id": id },
 });
 
 export const homeSchema = graph(siteNode, personNode, page("ProfilePage", `${SITE}/`, `${person.name}, ${person.role} at BlackRock`));
