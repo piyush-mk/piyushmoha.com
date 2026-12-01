@@ -46,9 +46,12 @@ function initVitals(atHide: (() => void)[]) {
       /* not supported in this browser */
     }
   };
+  // Paints after the page was first hidden, or while it had no size, don't reflect what anyone saw
+  let hiddenAt = document.hidden || !innerWidth ? 0 : Infinity;
+  document.addEventListener("visibilitychange", () => { if (document.hidden) hiddenAt = Math.min(hiddenAt, performance.now()); });
   let lcp = 0, lcpTag = "", inp = 0, inpType = "", worst = 0, sum = 0, first = 0, last = 0;
   observe("largest-contentful-paint", (es) => {
-    for (const e of es as (PerformanceEntry & { element?: Element })[]) { lcp = e.startTime; lcpTag = e.element?.tagName.toLowerCase() ?? ""; }
+    for (const e of es as (PerformanceEntry & { element?: Element })[]) { if (e.startTime >= hiddenAt) continue; lcp = e.startTime; lcpTag = e.element?.tagName.toLowerCase() ?? ""; }
   });
   // Largest one-second-gap burst of unexpected layout shift, as Google defines CLS
   observe("layout-shift", (es) => {
@@ -73,7 +76,7 @@ function initVitals(atHide: (() => void)[]) {
       track("perf:load", n.type, n.loadEventEnd);
     }
     const fcp = performance.getEntriesByName("first-contentful-paint")[0];
-    if (fcp) track("perf:fcp", "", fcp.startTime);
+    if (fcp && fcp.startTime < hiddenAt) track("perf:fcp", "", fcp.startTime);
     if (lcp) track("perf:lcp", lcpTag, lcp);
     if (inp) track("perf:inp", inpType, inp);
     if (fcp) track("perf:cls", "", worst);
@@ -138,7 +141,11 @@ export function initTracking() {
     if (t instanceof HTMLImageElement) fail("img", new URL(t.currentSrc || t.src, location.href).pathname);
     else if (e.message) fail("js", e.message);
   }, true);
-  addEventListener("unhandledrejection", (e) => fail("promise", String(e.reason?.message ?? e.reason)));
+  addEventListener("unhandledrejection", (e) => {
+    const msg = String(e.reason?.message ?? e.reason);
+    // Browsers report a skipped page transition this way; nothing is broken
+    if (!/^Transition was/.test(msg)) fail("promise", msg);
+  });
 
   // Once per page: speed. Every time the page is hidden: time added since the last report.
   let first = true;

@@ -29,7 +29,7 @@ const secs = (event, col = "blob2") =>
 const [daily, pages, refs, sources, countries, cities, devices, browsers, systems, sections, dwell, engaged, clicks, depth, vitals, colos, errors] = await Promise.all([
   sql(`SELECT toDate(timestamp) AS name, ${N} AS count FROM ${T} WHERE ${W} AND blob1 = 'view' GROUP BY name ORDER BY name`),
   top("blob3", "blob1 = 'view'"),
-  top("blob2", "blob1 = 'view' AND blob2 != 'internal'"),
+  top("blob2", "blob1 = 'view' AND blob2 NOT IN ('internal', 'piyushmoha.com')"),
   top("blob8", "blob1 = 'view' AND blob8 != ''"),
   top("blob4", "blob1 = 'view'"),
   top("blob11", "blob1 = 'view' AND blob11 != ''"),
