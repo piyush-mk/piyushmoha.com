@@ -6,8 +6,7 @@ export const person = {
   first: "Piyush",
   last: "Mohapatra",
   role: "Software Engineer",
-  location: "Gurugram, India",
-  currently: "Currently in Bengaluru / Gurgaon", // small line by the email address
+  location: "Bengaluru, India",
   field: "Applied AI",
   statement: "I build LLM agents and the backends they run on.",
   focus: ["Agent orchestration", "LLM research", "Distributed systems", "Backend engineering"],

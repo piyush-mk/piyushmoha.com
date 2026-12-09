@@ -3,11 +3,11 @@
 import { achievements, education, links, person, projects, type Project } from "./profile";
 
 export const SITE = "https://piyushmoha.com";
-export const UPDATED = "2026-12-02"; // bump when content changes; used for sitemap lastmod and dateModified
+export const UPDATED = "2026-12-09"; // bump when content changes; used for sitemap lastmod and dateModified
 const id = `${SITE}/#person`;
 
 export const summary =
-  "Piyush Mohapatra is a software engineer at BlackRock in Gurugram, India, building LLM agents and finance systems. Winner, Paytm x Sarvam AI Buildathon 2026.";
+  "Piyush Mohapatra is a software engineer at BlackRock in Bengaluru, India, building LLM agents and finance systems. Winner, Paytm x Sarvam AI Buildathon 2026.";
 
 const photo = {
   "@type": "ImageObject", "@id": `${SITE}/#photo`, url: `${SITE}/piyush-mohapatra.jpg`, contentUrl: `${SITE}/piyush-mohapatra.jpg`,
@@ -29,7 +29,7 @@ const personNode = {
   ...(person.email && { email: `mailto:${person.email}` }),
   worksFor: { "@type": "Organization", name: "BlackRock", url: "https://www.blackrock.com", sameAs: "https://en.wikipedia.org/wiki/BlackRock" },
   alumniOf: { "@type": "CollegeOrUniversity", name: education.school, sameAs: "https://en.wikipedia.org/wiki/Manipal_Institute_of_Technology" },
-  address: { "@type": "PostalAddress", addressLocality: "Gurugram", addressRegion: "Haryana", addressCountry: "IN" },
+  address: { "@type": "PostalAddress", addressLocality: "Bengaluru", addressRegion: "Karnataka", addressCountry: "IN" },
   award: achievements.map((a) => `${a.rank}, ${a.event} (${a.date})`),
   knowsAbout: ["Software engineering", "LLM agents", "Voice AI", "Financial data systems", "Python", "TypeScript"],
   sameAs: links.map((l) => l.href),
